@@ -67,7 +67,40 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Embed the question using the given helper
+    vector = embed_question(question)
+    
+    # Open the Chroma collection using the given helper
+    collection = open_collection()
+    
+    # Query the collection for the TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[vector],
+        n_results=TOP_K
+    )
+    
+    # Extract the results (Chroma returns lists within lists)
+    ids = results['ids'][0]
+    distances = results['distances'][0]
+    metadatas = results['metadatas'][0]
+    
+    # Build the passages list
+    passages = []
+    for rule_id, distance, metadata in zip(ids, distances, metadatas):
+        # Calculate score: 1 - distance, clamped to [0, 1]
+        score = max(0, min(1, 1 - distance))
+        
+        # Build passage dict with metadata fields and score
+        passage = {
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +109,14 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Extract all rule IDs mentioned in the reply using the RULE_ID pattern
+    reply_ids = RULE_ID.findall(reply)
+    
+    # Build a set of valid rule IDs from the passages (for fast lookup)
+    valid_ids = {p["rule_id"] for p in passages}
+    
+    # Filter reply IDs to keep only those that appear in the search results
+    # Use dict.fromkeys() to deduplicate while preserving order
+    found_ids = list(dict.fromkeys(rule_id for rule_id in reply_ids if rule_id in valid_ids))
+    
+    return found_ids
