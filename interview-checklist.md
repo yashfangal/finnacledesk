@@ -51,3 +51,6 @@ one question costs around 50-100 tokens(It depends on the question)
 Eg "what is finnacle desk" Cost: 95 tokens
 Eg "Say Hello In 3 laguages" Cost: 55 tokens
 8.
+In Module 1, We implemented gemini_call function using Kuro as The given skeletal code was missing the main fuction to give gemini api calls. 
+
+In Module 2, we implemented a RAG system that includes the given financial policy handbook. The previous system didnot have context of the handbook/policies. I used chroma database for RAG
