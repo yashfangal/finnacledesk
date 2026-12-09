@@ -37,12 +37,15 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.
+We can check if the AI's answer is right by cross checking with the given "finance-policy"
 3.
 4. 
 If the Model API or gemini API fails, the software sends the same request upto 3 times, and returns a "I apologize, but I'm having trouble connecting right now. Please try again in a moment." message
 
 5.
 6.
+The proposed solution uses chroma that has vectors as data structure.
+We use vectors as it provides faster similarity checking ensuring, small lookup times
 7.
 one question costs around 50-100 tokens(It depends on the question)
 Eg "what is finnacle desk" Cost: 95 tokens
