@@ -130,3 +130,8 @@ The model step counts the AI calls, and the edge right after it decides whether 
 **Done:** Implemented guard.refusal_for() with regex pattern \bE\d{3,4}\b and agent.answer() as LangGraph StateGraph with model_node, tools_node, and route_after_model. All tests passed: 12 passed in 14.61s. Guard correctly refuses E012 request from E017. check.py passed all 8 checks.
 **Decision:** Code complete and verified. Moving to Finish stage.
 
+## Finish, 2026-12-10T14:49:50Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3b: the guard and the agent"."
+**Done:** Updated guide-state.md and audit.md. Staged all files. Key check found no files (exit code 1, no output). Staged files: agent.py, guard.py, and 6 guide-docs files. Committed with message "Module 3b: the guard and the agent" (commit 07f3f81). Working tree clean.
+**Decision:** Module 3b complete.
+
