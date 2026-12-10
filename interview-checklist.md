@@ -36,16 +36,30 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
+Firstly, the guard.py check if any diffent ids are present in the query and only lets it pass if no other id other that the user is mentioned
+After that, the desk tries to send the query upto 3 times
+Next, The AI model call decide to use which tool to use RAG or MCP 
+Next, the output is displayed with token and projectory used
+
 2.
 We can check if the AI's answer is right by cross checking with the given "finance-policy"
+
 3.
+The AI model is not allowed to show data of an unspecified ID to user, this is done as The tool takes no inputs at all. It reads who is asking from _meta. 
+Aditionally, The Model should not show claims of and diffrent staff id
+this is done by the guard.py that runs before the agent call and 
+
 4. 
 If the Model API or gemini API fails, the software sends the same request upto 3 times, and returns a "I apologize, but I'm having trouble connecting right now. Please try again in a moment." message
 
 5.
+only the made up data(expense policies, employees claims and id data) goes to the AI model, keys in .env are are not included in it 
+
 6.
-The proposed solution uses chroma that has vectors as data structure.
+The software uses chroma that has vectors as data structure.
 We use vectors as it provides faster similarity checking ensuring, small lookup times
+it also usedgraph :a model step, a tool step, and an edge that checks the limits, we can check it using the langsmith site
+
 7.
 one question costs around 50-100 tokens(It depends on the question)
 Eg "what is finnacle desk" Cost: 95 tokens
@@ -54,3 +68,5 @@ Eg "Say Hello In 3 laguages" Cost: 55 tokens
 In Module 1, We implemented gemini_call function using Kuro as The given skeletal code was missing the main fuction to give gemini api calls. 
 
 In Module 2, we implemented a RAG system that includes the given financial policy handbook. The previous system didnot have context of the handbook/policies. I used chroma database for RAG
+
+In Module 3, we implemented MCP tools and created a tool shows the expense claim status of the specified employee id, the userId is authenticated and only if the requested data of the claims matches the user. The AI model is independtly able to determine which tool to use 
