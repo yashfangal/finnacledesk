@@ -51,6 +51,7 @@ this is done by the guard.py that runs before the agent call and
 
 4. 
 If the Model API or gemini API fails, the software sends the same request upto 3 times, and returns a "I apologize, but I'm having trouble connecting right now. Please try again in a moment." message
+The AI is not able to make decision about the approval of claims(its task is to analyse/scan the image of reciept). All approval rules and exception are written in code to ensure no hallucination and determistic
 
 5.
 only the made up data(expense policies, employees claims and id data) goes to the AI model, keys in .env are are not included in it 
@@ -58,15 +59,28 @@ only the made up data(expense policies, employees claims and id data) goes to th
 6.
 The software uses chroma that has vectors as data structure.
 We use vectors as it provides faster similarity checking ensuring, small lookup times
-it also usedgraph :a model step, a tool step, and an edge that checks the limits, we can check it using the langsmith site
+it also used graph(langraph) :a model step, a tool step, and an edge that checks the limits, we can check it using the langsmith site
+we also used dictonary for storing the (vendor,dates) pair from previous claims which are then compared with uploaded vendor and dates for duplication checking
 
 7.
 one question costs around 50-100 tokens(It depends on the question)
 Eg "what is finnacle desk" Cost: 95 tokens
 Eg "Say Hello In 3 laguages" Cost: 55 tokens
+the above is for basic handbook checking
+
+now as the complexity of the code increased the number of token increased
+in my case of image scan
+the input tokens were 8-10x the output tokens
+
+but this still is case sensitive as if the scenario of deciding which tools the output tokens might fluctuate
+
+
 8.
 In Module 1, We implemented gemini_call function using Kuro as The given skeletal code was missing the main fuction to give gemini api calls. 
 
 In Module 2, we implemented a RAG system that includes the given financial policy handbook. The previous system didnot have context of the handbook/policies. I used chroma database for RAG
 
 In Module 3, we implemented MCP tools and created a tool shows the expense claim status of the specified employee id, the userId is authenticated and only if the requested data of the claims matches the user. The AI model is independtly able to determine which tool to use 
+
+In Module 4, we implemented aprroval of claim request using images of reciepts
+we used an ai call just to scan the image, the output being processed with python code to aprrove or raise it to manager
