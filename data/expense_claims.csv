@@ -1,0 +1,7 @@
+claim_id,employee_id,expense_date,vendor,category,amount,status,decided_by,submitted_on
+EXP-0029,E013,2026-11-28,Meru Cabs,local_conveyance,650,approved,AUTO-001,2026-11-29
+EXP-0030,E016,2026-11-30,Udupi Corner,meal,900,approved,AUTO-001,2026-12-01
+EXP-0031,E012,2026-12-02,Cafe Aroma,meal,1840,approved,AUTO-001,2026-12-02
+EXP-0032,E014,2026-12-01,Uber,local_conveyance,400,approved,AUTO-001,2026-12-01
+EXP-0033,E017,2026-12-07,The Bay Leaf,client_entertainment,4200,pending,,2026-12-08
+EXP-0027,E012,2026-11-20,Chai Point,meal,420,approved,AUTO-001,2026-11-21

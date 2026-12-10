@@ -12,6 +12,9 @@ dependencies = [
     "tenacity",
     "httpx",
     "chromadb==1.5.9",
+    "mcp==1.30.0",
+    "langgraph==1.2.16",
+    "pydantic>=2.0",
 ]
 
 [dependency-groups]
@@ -24,4 +27,3 @@ pythonpath = ["."]
 testpaths = ["tests"]
 # One short line per failure, so a student sees what is missing, not a page of tracebacks
 addopts = "--tb=line -q --show-capture=no"
-markers = ["live: calls the real Gemini API with your key; skipped unless RUN_LIVE=1"]
