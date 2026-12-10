@@ -1,14 +1,13 @@
-"""The handbook search (Module 2), shared by the desk and, from Module 3, the MCP server.
+"""The handbook search (Module 2), shared by the desk and the MCP server.
 
-Given: open_collection(), embed_question(), search() and found_rule_ids() (your Module 2 work). Nothing to fill here in Module 3a.
-Nothing here is traced: handler.py traces the search as one step of the message's trace.
+It is not traced here: the MCP server runs in its own process, and tracing there
+would split one message into several LangSmith traces. handler.py traces it.
 """
 
 import ctypes
 import logging
 import os
 import platform
-import re
 from pathlib import Path
 from typing import List
 
@@ -21,76 +20,111 @@ logger = logging.getLogger(__name__)
 PROJECT_FOLDER = Path(__file__).parent.absolute()
 CHROMA_DATA_DIR = PROJECT_FOLDER / "chroma_data"
 COLLECTION_NAME = "finance_handbook"
-TOP_K = 5  # how many passages a search returns, best first
-RULE_ID = re.compile(r"\b[A-Z]+-\d{3}\b")  # a rule ID such as FIN-001 or AUTO-001
 
 
 def _fix_windows_stream_limit():
-    """Raise the Windows C runtime's open-file limit, which Chroma can exceed."""
+    """Raise Windows C runtime open file limit if needed."""
     if platform.system() != "Windows":
         return
+    
     try:
-        if ctypes.cdll.msvcrt._getmaxstdio() < 2048:
+        current = ctypes.cdll.msvcrt._getmaxstdio()
+        if current < 2048:
             ctypes.cdll.msvcrt._setmaxstdio(2048)
     except Exception:
-        pass
-
-
-def open_collection():
-    """Given: the Chroma collection that build_index.py filled (one passage per rule, cosine distance)."""
-    _fix_windows_stream_limit()
-    if not CHROMA_DATA_DIR.exists():
-        raise FileNotFoundError("The handbook index is missing. Please run: uv run build_index.py")
-    client = chromadb.PersistentClient(path=str(CHROMA_DATA_DIR),
-                                       settings=chromadb.Settings(anonymized_telemetry=False))
-    return client.get_collection(name=COLLECTION_NAME)
-
-
-def embed_question(question: str) -> List[float]:
-    """Given: the question as a vector, made by the same embedding model as the passages.
-
-    One types.Content per text, and the task type RETRIEVAL_QUERY (the passages used RETRIEVAL_DOCUMENT).
-    """
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    result = client.models.embed_content(
-        model="gemini-embedding-2",
-        contents=types.Content(parts=[types.Part(text=question)]),
-        config=types.EmbedContentConfig(task_type="RETRIEVAL_QUERY"),
-    )
-    return result.embeddings[0].values
+        pass  # Silently ignore on failure
 
 
 def search(question: str) -> List[dict]:
-    """Return the TOP_K handbook passages closest to the question, best first.
-
-    Use embed_question() and open_collection(), then the collection's query(). Each passage is a dict
-    with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
-    from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    collection = open_collection()
-    results = collection.query(query_embeddings=[embed_question(question)], n_results=TOP_K)
+    Search the Finance handbook for relevant passages.
+    
+    Self-contained function for future use as agent tool.
+    
+    Args:
+        question: User's question text
+        
+    Returns:
+        List of passages, each with:
+            - rule_id: Rule identifier (e.g., FIN-001, AUTO-001)
+            - title: Rule title
+            - text: Rule text content
+            - source: Source document name
+            - score: Relevance score (0-1, higher is better)
+            
+    Raises:
+        Exception: If index not found or search fails
+    """
+    # Fix Windows stream limit before creating client
+    _fix_windows_stream_limit()
+    
+    # Check index exists
+    if not Path(CHROMA_DATA_DIR).exists():
+        raise FileNotFoundError(
+            f"ChromaDB index not found at {CHROMA_DATA_DIR}/. "
+            "Please run: uv run build_index.py"
+        )
+    
+    # Create ChromaDB client
+    client = chromadb.PersistentClient(
+        path=str(CHROMA_DATA_DIR),
+        settings=chromadb.Settings(anonymized_telemetry=False)
+    )
+    
+    try:
+        collection = client.get_collection(name=COLLECTION_NAME)
+    except Exception as e:
+        raise Exception(f"Failed to load collection '{COLLECTION_NAME}': {e}")
+    
+    # Embed question
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY not found in environment")
+    
+    gemini_client = genai.Client(api_key=api_key)
+    
+    content = types.Content(
+        parts=[types.Part(text=question)]
+    )
+    
+    result = gemini_client.models.embed_content(
+        model="gemini-embedding-2",
+        contents=content,
+        config=types.EmbedContentConfig(
+            task_type="RETRIEVAL_QUERY"
+        )
+    )
+    
+    question_embedding = result.embeddings[0].values
+    
+    # Query ChromaDB
+    results = collection.query(
+        query_embeddings=[question_embedding],
+        n_results=5
+    )
+    
+    # Convert to passage list
     passages = []
-    for metadata, distance in zip(results["metadatas"][0], results["distances"][0]):
+    
+    for i in range(len(results['ids'][0])):
+        # Get distance and convert to similarity score
+        distance = results['distances'][0][i]
+        score = 1.0 - distance  # Cosine distance to similarity
+        score = max(0.0, min(1.0, score))  # Clip to [0, 1]
+        
+        metadata = results['metadatas'][0][i]
+        
         passages.append({
             "rule_id": metadata["rule_id"],
             "title": metadata["title"],
             "text": metadata["text"],
             "source": metadata["source"],
-            "score": max(0.0, min(1.0, 1.0 - distance)),
+            "score": score
         })
+    
+    # Sort by score descending
     passages.sort(key=lambda p: p["score"], reverse=True)
+    
+    logger.info(f"Found {len(passages)} passages, best score: {passages[0]['score']:.2f}")
+    
     return passages
-
-
-def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
-    """The rule IDs the reply mentions that the search actually found, in the order the reply first names them.
-
-    A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
-    never shows it as a source.
-    """
-    found = {p["rule_id"] for p in passages}
-    kept = []
-    for rule_id in RULE_ID.findall(reply):
-        if rule_id in found and rule_id not in kept:
-            kept.append(rule_id)
-    return kept
