@@ -1,8 +1,10 @@
 """CLI tool for testing FinnacleDesk from the terminal."""
 
 import argparse
+import base64
 import csv
 import json
+import mimetypes
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
@@ -52,12 +54,25 @@ def get_employee_name(employee_id):
 
 def main():
     parser = argparse.ArgumentParser(description="FinnacleDesk CLI - Test the desk from your terminal")
-    parser.add_argument("message", help="Your question or message")
+    parser.add_argument("message", nargs="?", default="", help="Your question or message")
     parser.add_argument("--as", dest="employee_id", default="E012", help="Employee ID (default: E012)")
     parser.add_argument("--continue", dest="continue_conversation", action="store_true",
                        help="Continue previous conversation (load history)")
+    parser.add_argument("--receipt", metavar="FILE",
+                       help="Attach a receipt photo (PNG, JPEG or WebP), sent as the chat page sends it")
     
     args = parser.parse_args()
+    if not args.message and not args.receipt:
+        parser.error("give a message, or --receipt <file>, or both")
+
+    # Module 4: read the receipt and pass it the same way the page does (base64 with its type)
+    image, image_mime = None, None
+    if args.receipt:
+        receipt_path = Path(args.receipt)
+        if not receipt_path.is_file():
+            parser.error(f"receipt file not found: {args.receipt}")
+        image = base64.b64encode(receipt_path.read_bytes()).decode("ascii")
+        image_mime = mimetypes.guess_type(receipt_path.name)[0] or "application/octet-stream"
     
     # Load history if --continue flag is set
     if args.continue_conversation:
@@ -76,8 +91,8 @@ def main():
     message_dict = {
         "text": args.message,
         "history": history,
-        "image": None,
-        "image_mime": None
+        "image": image,
+        "image_mime": image_mime
     }
     
     # Create asker dict
@@ -91,7 +106,7 @@ def main():
         response = handler.handle(message_dict, asker_dict)
         
         # Update history with this turn
-        history.append({"role": "user", "text": args.message})
+        history.append({"role": "user", "text": args.message or "(attached a receipt)"})
         history.append({"role": "assistant", "text": response.get("reply", "")})
         
         # Save updated history

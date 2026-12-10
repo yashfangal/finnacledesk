@@ -19,7 +19,8 @@ def check_env_settings():
         "GEMINI_API_KEY",
         "LANGSMITH_API_KEY",
         "LANGSMITH_TRACING",
-        "LANGSMITH_PROJECT"
+        "LANGSMITH_PROJECT",
+        "APP_NOW"
     ]
     
     missing = []
@@ -52,7 +53,7 @@ def check_chat_page():
             print(f"FAIL: GET / returned status {response.status_code}")
             return False
             
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         print(f"FAIL: Chat page check error: {e}")
         return False
 
@@ -88,7 +89,7 @@ def check_employees_endpoint():
         print("PASS: GET /api/employees returns staff list")
         return True
         
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         print(f"FAIL: Employees endpoint check error: {e}")
         return False
 
@@ -134,7 +135,7 @@ def check_chat_endpoint():
         print("PASS: POST /api/chat returns reply, steps, usage")
         return True
         
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         print(f"FAIL: Chat endpoint check error: {e}")
         return False
 
@@ -201,7 +202,7 @@ def check_handler_function():
             print("FAIL: handle() did not return a reply")
             return False
             
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         print(f"FAIL: handle() test failed: {e}")
         return False
 

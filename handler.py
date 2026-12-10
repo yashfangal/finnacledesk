@@ -1,10 +1,12 @@
-"""The desk's message handler (Module 3b). Given: you don't need to change this file.
+"""The desk's message handler. Given: you don't need to change this file.
 
 handle() is called by the chat page's server (main.py) and by ask.py. For each message it:
 1. checks who is asking against data/employees.csv;
-2. asks guard.refusal_for() whether to refuse, before any AI call;
-3. runs agent.answer() with a fresh MCP connection (mcp_runtime.run_with_mcp);
-4. adds the handbook citations and confidence from Module 2.
+2. an attached receipt photo starts a claim (Module 4, receipt_flow.py);
+3. asks guard.refusal_for() whether to refuse, before any AI call;
+4. a reply to a waiting claim confirms, corrects or cancels it (Module 4);
+5. otherwise runs agent.answer() with a fresh MCP connection (mcp_runtime.run_with_mcp);
+6. adds the handbook citations and confidence from Module 2.
 """
 
 import csv
@@ -18,6 +20,7 @@ from langsmith import traceable
 
 import agent
 import guard
+import receipt_flow
 from mcp_runtime import run_with_mcp
 
 load_dotenv()
@@ -78,20 +81,25 @@ def _trace_inputs(inputs: dict) -> dict:
 def handle(message: dict, asker: dict) -> dict:
     """Answer one message. Returns reply, steps and usage, plus refusal or citations when they apply."""
     text = (message.get("text") or "").strip()
-    if message.get("image"):
-        return {"reply": "I can only handle text messages for now.",
-                "steps": [{"kind": "refusal", "title": "Image not supported"}]}
-    if not text:
+    if not text and not message.get("image"):
         return {"reply": "Please type your question.", "steps": [{"kind": "check", "title": "Empty message"}]}
 
     asker_id = asker.get("employee_id", "")
-    if _employee(asker_id) is None:
+    employee = _employee(asker_id)
+    if employee is None:
         return _refusal("Unknown employee", f"{asker_id} is not in the staff list.")
+
+    if message.get("image"):  # Module 4: a receipt photo starts a claim
+        return receipt_flow.handle_image(message, employee)
 
     refusal = guard.refusal_for(text, asker_id)
     if refusal:
         logger.info("Refused before any AI call: %s", refusal["title"])
         return _refusal(refusal["title"], refusal["reason"])
+
+    waiting = receipt_flow.handle_waiting(text, employee)  # Module 4: confirm, correct or cancel
+    if waiting is not None:
+        return waiting
 
     start = time.time()
     try:
@@ -113,4 +121,8 @@ def handle(message: dict, asker: dict) -> dict:
         },
     }
     _add_citations(response, result.get("tool_results", []))
+    reminder = receipt_flow.reminder_for(asker_id)  # a claim still waiting for this employee
+    if reminder:
+        response["reply"] += f"\n\n{reminder}"
+        response["choices"] = list(receipt_flow.CLAIM_CHOICES)
     return response

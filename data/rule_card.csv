@@ -1,0 +1,6 @@
+rule_id,parameter,grade,value,unit
+FIN-001,meal_limit_per_meal,1,1500,INR
+FIN-001,meal_limit_per_meal,2,2000,INR
+FIN-001,meal_limit_per_meal,3,2500,INR
+FIN-003,max_age_days,,30,calendar_days
+AUTO-001,claim_total_max,,2000,INR

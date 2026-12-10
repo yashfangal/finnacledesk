@@ -5,7 +5,6 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
-import csv
 import json
 import logging
 from typing import Annotated
@@ -54,7 +53,11 @@ def search_handbook(
 
 # Module 3a: add the get_my_expense_claims tool below this line.
 
-CLAIMS_FILE = handbook_search.PROJECT_FOLDER / "data" / "expense_claims.csv"
+import claims_store
+
+# Readable words for each status, so employees never see internal codes
+STATUS_WORDS = {"approved": "approved", "refused": "refused", "pending": "pending",
+                "manager_review": "waiting for your manager's review"}
 
 
 class NoInput(BaseModel):
@@ -69,20 +72,17 @@ def get_my_expense_claims(ctx: Context) -> str:
     Input: none. Pass an empty object. The desk supplies who is asking; never pass an employee ID.
     Returns: a JSON list of that employee's claims, newest expense_date first (an empty list if
     there are none). Each claim has claim_id (for example EXP-0033), employee_id, expense_date
-    (YYYY-MM-DD), vendor, category, amount (in rupees), status (for example pending or approved),
-    decided_by, and submitted_on (YYYY-MM-DD).
+    (YYYY-MM-DD), vendor, category, amount (in rupees), status, decided_by, submitted_on
+    (YYYY-MM-DD), and status_words: the status in plain words. Use status_words when you tell
+    the employee a claim's status. A claim's status changes over time, so call this tool again
+    for every question about the employee's claims.
     """
     asker_id = asker_id_from(ctx)
     logger.info("get_my_expense_claims called by %s", asker_id)
     if not asker_id:
         raise ValueError("No asker in the request's _meta: the desk must send asker_id.")
     NoInput()
-
-    with open(CLAIMS_FILE, encoding="utf-8", newline="") as f:
-        claims = [
-            {**row, "amount": float(row["amount"])}
-            for row in csv.DictReader(f)
-            if row["employee_id"] == asker_id
-        ]
-    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    claims = claims_store.get_claims_for(asker_id)  # from Module 4, the claims database
+    for claim in claims:
+        claim["status_words"] = STATUS_WORDS.get(claim["status"], claim["status"])
     return json.dumps(claims, ensure_ascii=False)
