@@ -48,6 +48,7 @@ We can check if the AI's answer is right by cross checking with the given "finan
 The AI model is not allowed to show data of an unspecified ID to user, this is done as The tool takes no inputs at all. It reads who is asking from _meta. 
 Aditionally, The Model should not show claims of and diffrent staff id
 this is done by the guard.py that runs before the agent call and 
+The model is not allowed to approve/reject any claims raised to manager, Only the manager can do it
 
 4. 
 If the Model API or gemini API fails, the software sends the same request upto 3 times, and returns a "I apologize, but I'm having trouble connecting right now. Please try again in a moment." message
@@ -61,6 +62,7 @@ The software uses chroma that has vectors as data structure.
 We use vectors as it provides faster similarity checking ensuring, small lookup times
 it also used graph(langraph) :a model step, a tool step, and an edge that checks the limits, we can check it using the langsmith site
 we also used dictonary for storing the (vendor,dates) pair from previous claims which are then compared with uploaded vendor and dates for duplication checking
+We used HMAC with SHA 256 for hashing and esuring security for approve/reject claim options for the manager
 
 7.
 one question costs around 50-100 tokens(It depends on the question)
@@ -84,3 +86,5 @@ In Module 3, we implemented MCP tools and created a tool shows the expense claim
 
 In Module 4, we implemented aprroval of claim request using images of reciepts
 we used an ai call just to scan the image, the output being processed with python code to aprrove or raise it to manager
+
+In module 5, we implemented approve/reject options of claims for the manager. We impelemented hmac with sha512 for security of the links
