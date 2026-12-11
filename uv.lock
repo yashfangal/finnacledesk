@@ -710,6 +710,7 @@ dependencies = [
     { name = "mcp" },
     { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "python-multipart" },
     { name = "tenacity" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -730,6 +731,7 @@ requires-dist = [
     { name = "mcp", specifier = "==1.30.0" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "python-dotenv" },
+    { name = "python-multipart", specifier = "==0.0.34" },
     { name = "tenacity" },
     { name = "uvicorn", extras = ["standard"] },
 ]

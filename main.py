@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import handler
+from approval_pages import router as approval_router
 
 # Load environment variables
 load_dotenv()
@@ -130,6 +131,8 @@ async def chat(request: ChatRequest):
             ]
         }
 
+
+app.include_router(approval_router)  # Module 5: the manager's pages
 
 # --- STATIC FILE SERVING (DEFINE AFTER API ROUTES) ---
 

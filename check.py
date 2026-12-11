@@ -219,6 +219,20 @@ def check_handbook_index():
         return False
 
 
+def check_approval_key_ignored():
+    """Check that the Module 5 signing key is kept out of Git (reads .gitignore only, never the key)."""
+    try:
+        lines = [line.strip() for line in Path(".gitignore").read_text(encoding="utf-8").splitlines()]
+    except OSError:
+        print("FAIL: .gitignore not found")
+        return False
+    if "data/approval.key" in lines:
+        print("PASS: data/approval.key is listed in .gitignore")
+        return True
+    print("FAIL: data/approval.key is not listed in .gitignore")
+    return False
+
+
 def main():
     """Run all checks and report results."""
     checks = [
@@ -230,6 +244,7 @@ def main():
         ("LangSmith Tracing", check_langsmith_tracing),
         ("Handler Function", check_handler_function),
         ("Handbook Index (Module 2)", check_handbook_index),
+        ("Signing Key Ignored (Module 5)", check_approval_key_ignored),
     ]
     
     results = []

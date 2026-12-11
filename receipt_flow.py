@@ -11,6 +11,7 @@ import re
 import time
 from datetime import date
 
+import approvals
 import claim_decision
 import claims_store
 import receipt_reader
@@ -233,6 +234,13 @@ def _decide_response(employee: dict, waiting: dict) -> dict:
     else:
         first = (f"**Marked for your manager's review.** Claim {claim_id} is not refused, "
                  f"but it can't be approved automatically: {_claim_line(claim)}.")
+        # Module 5: the manager's Approve and Reject links (never shown to the employee)
+        try:
+            approvals.request_approval({"claim_id": claim_id})
+            first += " It is now waiting for your manager, who has an Approve link and a Reject link for it."
+        except Exception as e:
+            logger.error(f"Could not make the approval links for {claim_id}: {type(e).__name__}")
+            first += " It is now waiting for your manager."
     lines = [first, ""]
     if result["flagged"]:
         lines += [f"**Flagged:** {_strip_markup(result['flag_reason'])}", ""]

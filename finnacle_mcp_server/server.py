@@ -55,9 +55,7 @@ def search_handbook(
 
 import claims_store
 
-# Readable words for each status, so employees never see internal codes
-STATUS_WORDS = {"approved": "approved", "refused": "refused", "pending": "pending",
-                "manager_review": "waiting for your manager's review"}
+import approvals  # Module 5: approvals.status_words() gives the status in plain words
 
 
 class NoInput(BaseModel):
@@ -84,5 +82,5 @@ def get_my_expense_claims(ctx: Context) -> str:
     NoInput()
     claims = claims_store.get_claims_for(asker_id)  # from Module 4, the claims database
     for claim in claims:
-        claim["status_words"] = STATUS_WORDS.get(claim["status"], claim["status"])
+        claim["status_words"] = approvals.status_words(claim)
     return json.dumps(claims, ensure_ascii=False)
