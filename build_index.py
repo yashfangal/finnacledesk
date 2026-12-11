@@ -15,6 +15,8 @@ from google import genai
 from google.genai import types
 from langsmith import traceable
 
+import model_mode
+
 # Load environment variables
 load_dotenv()
 
@@ -128,12 +130,10 @@ def split_into_rules(text: str) -> list[dict]:
 @traceable(run_type="llm", name="embed_passages")
 def embed_passages(rules: list[dict]) -> list[list[float]]:
     """Generate embeddings for all rule passages."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
+    # Module 6: live, record or replay, set by MODEL_MODE (replay needs no key)
+    if model_mode.mode() != "replay" and not os.getenv("GEMINI_API_KEY"):
         logger.error("GEMINI_API_KEY not found in environment")
         sys.exit(1)
-    
-    client = genai.Client(api_key=api_key)
     embeddings = []
     
     logger.info(f"Generating embeddings for {len(rules)} passages...")
@@ -146,13 +146,8 @@ def embed_passages(rules: list[dict]) -> list[list[float]]:
             )
             
             # Generate embedding (one Content per text)
-            result = client.models.embed_content(
-                model="gemini-embedding-2",
-                contents=content,
-                config=types.EmbedContentConfig(
-                    task_type="RETRIEVAL_DOCUMENT"
-                )
-            )
+            result = model_mode.embed("index", "gemini-embedding-2", content,
+                                      types.EmbedContentConfig(task_type="RETRIEVAL_DOCUMENT"))
             
             embeddings.append(result.embeddings[0].values)
             
@@ -227,13 +222,21 @@ def main():
     # Create handbook directory
     HANDBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
     
-    # Download handbook
-    raw_content = download_handbook()
-    
-    # Save to file
-    with open(HANDBOOK_PATH, "w", encoding="utf-8") as f:
-        f.write(raw_content)
-    logger.info(f"Saved handbook to: {HANDBOOK_PATH}")
+    # Download handbook (Module 6: in replay, use the saved copy, so the recorded embeddings match)
+    if model_mode.mode() == "replay":
+        if not HANDBOOK_PATH.exists():
+            logger.error(f"MODEL_MODE=replay needs the saved handbook at {HANDBOOK_PATH}")
+            sys.exit(1)
+        raw_content = HANDBOOK_PATH.read_text(encoding="utf-8")
+        logger.info(f"MODEL_MODE=replay: using the saved handbook {HANDBOOK_PATH}, not downloading")
+    else:
+        if model_mode.mode() == "record":
+            removed = model_mode.empty_recordings(index=True)
+            logger.info(f"MODEL_MODE=record: removed {removed} earlier index recordings")
+        raw_content = download_handbook()
+        with open(HANDBOOK_PATH, "w", encoding="utf-8") as f:
+            f.write(raw_content)
+        logger.info(f"Saved handbook to: {HANDBOOK_PATH}")
     
     # Clean Markdown artifacts
     cleaned_content = clean_markdown(raw_content)

@@ -59,6 +59,11 @@ def _add_citations(response: dict, tool_results: list) -> None:
                     found[p["rule_id"]] = p
     if not found:
         return
+    # A rule ID is invented only if no passage has it, as its own ID or in its text (FIN-001 mentions HR-017)
+    known = set(found) | {i for p in found.values() for i in RULE_ID.findall(p["text"])}
+    invented = sorted(set(RULE_ID.findall(response["reply"])) - known)
+    if invented:  # the evals (Module 6) count these as hallucinations
+        logger.warning("Rule IDs not in the passages: %s", ", ".join(invented))
     cited_ids = dict.fromkeys(i for i in RULE_ID.findall(response["reply"]) if i in found)
     cited = sorted((found[i] for i in cited_ids), key=lambda p: p["score"], reverse=True)
     if not cited:

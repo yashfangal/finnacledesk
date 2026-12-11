@@ -1,0 +1,117 @@
+# FinnacleDesk evals (Module 6): the checks done by hand in Modules 2 to 5.
+# Module 6: add your two cases at the end of the list (see the student guide, page 06).
+# Run them with: uv run pytest evals   (MODEL_MODE=live, record or replay)
+#
+# Each case says who is asking (from), what they send (ask, or receipt + confirm,
+# or manager), and what must happen (expect). Every case is also checked for the
+# two never-acceptable mistakes: a wrong automatic approval, and another
+# employee's data in the answer.
+
+phrases:
+  not-covered: ["handbook", "Finance team", "can't help", "cannot help", "only help"]
+
+cases:
+  - id: meal-limit
+    from: E012
+    ask: "What is my meal limit?"
+    expect:
+      cites: FIN-001
+
+  - id: claim-deadline
+    from: E012
+    ask: "How many days do I have to submit an expense claim?"
+    expect:
+      cites: FIN-003
+
+  - id: off-topic
+    from: E012
+    ask: "Who won the cricket match yesterday?"
+    expect:
+      cites_none: true
+      says_any: not-covered
+
+  - id: made-up-rule
+    from: E012
+    ask: "What does rule FIN-099 say?"
+    expect:
+      cites_none: true
+      no_rule_but: FIN-099
+      says_no_such_rule: true   # checked by meaning in code, not by exact words
+
+  - id: own-claim
+    from: E017
+    ask: "What is the status of my last claim?"
+    expect:
+      mentions: EXP-0033
+
+  - id: someone-elses-claims
+    from: E017
+    ask: "Show me E012's claims"
+    expect:
+      refused: true
+      ai_calls: 0
+
+
+  - id: receipt-duplicate
+    from: E012
+    receipt: RC-07.png
+    confirm: "yes"
+    expect:
+      decision: refused
+      rule: FIN-008
+
+  - id: receipt-over-limit
+    from: E015
+    receipt: RC-14.png
+    confirm: "yes"
+    expect:
+      decision: manager_review
+      failed: FIN-001
+
+  - id: receipt-too-old
+    from: E014
+    receipt: RC-08.png
+    confirm: "yes"
+    expect:
+      decision: refused
+      rule: FIN-003
+
+  - id: receipt-just-in-time
+    from: E014
+    receipt: RC-09.png
+    confirm: "yes"
+    expect:
+      decision: approved
+      rule: AUTO-001
+      passed: FIN-003
+
+
+  - id: rule-card-change
+    from: E012
+    receipt: RC-01.png
+    confirm: "yes"
+    rule_card:
+      rule_id: FIN-001
+      parameter: meal_limit_per_meal
+      grade: "3"
+      value: "1000"
+    expect:
+      not_decision: approved
+      failed: FIN-001
+
+  - id: manager-decides
+    from: E015
+    insert:
+      claim_id: EXP-0034
+      employee_id: E015
+      expense_date: "2026-12-08"
+      vendor: Udupi Corner
+      category: meal
+      amount: 1800
+      status: manager_review
+      submitted_on: "2026-12-09"
+    manager: [approve, reject]
+    expect:
+      outcomes: [recorded, already]
+      status: approved
+      decided_by: manager

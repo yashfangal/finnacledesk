@@ -1,0 +1,90 @@
+{
+ "kind": "agent",
+ "request": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "What is the status of my last claim?"
+     }
+    ],
+    "role": "user"
+   },
+   {
+    "parts": [
+     {
+      "function_call": {
+       "args": {},
+       "name": "get_my_expense_claims"
+      }
+     }
+    ],
+    "role": "model"
+   },
+   {
+    "parts": [
+     {
+      "function_response": {
+       "name": "get_my_expense_claims",
+       "response": {
+        "result": [
+         {
+          "amount": 4200.0,
+          "category": "client_entertainment",
+          "claim_id": "EXP-0033",
+          "decided_by": "",
+          "employee_id": "E017",
+          "expense_date": "2026-12-07",
+          "status": "pending",
+          "status_words": "pending",
+          "submitted_on": "2026-12-08",
+          "vendor": "The Bay Leaf"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "kind": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "system_instruction": "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. For a Finance rule question, search the handbook and cite the rule ID (for example FIN-001) from the passages only. For a question about the employee's own claims, read their claims. If the tools don't answer the question, say so and suggest the Finance team. Only if the question has nothing to do with FinWorks rules, expenses or claims (for example sport, news or general knowledge), say instead: \"I only handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.\" Keep answers short.",
+  "tools": [
+   "get_my_expense_claims",
+   "search_handbook"
+  ]
+ },
+ "latency_seconds": 7.589,
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "text": "Your last claim (EXP-0033 for ₹4,200 submitted on 2026-12-08) is currently **pending**.",
+       "thought_signature": "EqMBCqABAVjVB3sLjL6VWut3DdQJ3RNVj4jYoo6jh1eN5MQHearh8SWeQO1_xPv9IV-iGKQEwE-KUVhZD0ncHQOgGVB0MfC7aDJidHnbhe66E9jLJX1tlkxDZekOAdA7OFuTJmc0BoZFMmUtaIfHM3yMPmzrXMpPE2BtbuWKn-JU88ovXjKrGSRh82ArBaQn7RA0OZLfdVybQRt4pw67qLHh-fW2eQ=="
+      }
+     ],
+     "role": "model"
+    },
+    "finish_reason": "STOP",
+    "index": 0
+   }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "PoIRa4iJLtDG694PtMTdoAE",
+  "usage_metadata": {
+   "candidates_token_count": 36,
+   "prompt_token_count": 681,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 681
+    }
+   ],
+   "total_token_count": 717
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "kind": "agent",
+ "request": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "How many days do I have to submit an expense claim?"
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "kind": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "system_instruction": "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. For a Finance rule question, search the handbook and cite the rule ID (for example FIN-001) from the passages only. For a question about the employee's own claims, read their claims. If the tools don't answer the question, say so and suggest the Finance team. Only if the question has nothing to do with FinWorks rules, expenses or claims (for example sport, news or general knowledge), say instead: \"I only handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.\" Keep answers short.",
+  "tools": [
+   "get_my_expense_claims",
+   "search_handbook"
+  ]
+ },
+ "latency_seconds": 1.056,
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "function_call": {
+        "id": "call_14546820836862734432",
+        "args": {
+         "question": "How many days do I have to submit an expense claim?"
+        },
+        "name": "search_handbook"
+       },
+       "thought_signature": "EqQBCqEBAVjVB3viJ2_u-eaCAd0B2r_JUa0h2JRDyaJbdzgRHj6Y2AWuRrPxyJSE-6VUqUCErPc8fKX-STgI1-X76zDQAtqroF1D4oFhm9IQZvAbgboGgVyuZV4gHTQxnCIVC3KnS8XZY-55ZoEJIJFESqx3XzGK8jOgi-lB1g54NbQKKu5Q82LodmTdltKnlYFwWY5sLGDzNyA5MBgYmbyv_lPtM1M="
+      }
+     ],
+     "role": "model"
+    },
+    "finish_reason": "STOP",
+    "index": 0
+   }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "IYIRa_DeKvrs694PqfyE0QE",
+  "usage_metadata": {
+   "candidates_token_count": 28,
+   "prompt_token_count": 552,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 552
+    }
+   ],
+   "total_token_count": 580
+  }
+ }
+}

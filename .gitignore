@@ -45,3 +45,6 @@ data/claims.db-journal
 
 # Signing key for approval links (Module 5); the desk creates it
 data/approval.key
+
+# Coverage data (Module 6)
+.coverage

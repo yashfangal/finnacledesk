@@ -1,0 +1,59 @@
+{
+ "kind": "agent",
+ "request": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "What is my meal limit?"
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "kind": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "system_instruction": "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. For a Finance rule question, search the handbook and cite the rule ID (for example FIN-001) from the passages only. For a question about the employee's own claims, read their claims. If the tools don't answer the question, say so and suggest the Finance team. Only if the question has nothing to do with FinWorks rules, expenses or claims (for example sport, news or general knowledge), say instead: \"I only handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.\" Keep answers short.",
+  "tools": [
+   "get_my_expense_claims",
+   "search_handbook"
+  ]
+ },
+ "latency_seconds": 8.669,
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "function_call": {
+        "id": "call_3291115197487195182",
+        "args": {
+         "question": "What is the meal limit?"
+        },
+        "name": "search_handbook"
+       },
+       "thought_signature": "EqMBCqABAVjVB3uQcSN4pHTwsDW8e_9cdb9HUVQNMHWr1jAFhzQqdiG7BwTDn_Xi5KDnzczByJH6lVf9qspQukSfJrIAWL5mcfAHzZz6q2DvJJ8pyVRQelrtw3OsGbpJxziyYT6sN_XHaYiwqw39VN3dQxI5xX2z2ikRtAItQvCPhe2S5CchZVekVCLlyLOVy2JpUaONnZ_InFkEl7sJkZN6jX1pvA=="
+      }
+     ],
+     "role": "model"
+    },
+    "finish_reason": "STOP",
+    "index": 0
+   }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "D4IRa8fTAaym694PlvK_iQw",
+  "usage_metadata": {
+   "candidates_token_count": 22,
+   "prompt_token_count": 546,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 546
+    }
+   ],
+   "total_token_count": 568
+  }
+ }
+}

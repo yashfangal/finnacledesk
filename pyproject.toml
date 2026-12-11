@@ -16,11 +16,13 @@ dependencies = [
     "langgraph==1.2.16",
     "pydantic>=2.0",
     "python-multipart==0.0.34",
+    "pyyaml==6.0.3",
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
+    "pytest-cov==7.1.0",
 ]
 
 [tool.pytest.ini_options]
@@ -28,3 +30,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 # One short line per failure, so a student sees what is missing, not a page of tracebacks
 addopts = "--tb=line -q --show-capture=no"
+
+[tool.coverage.run]
+source = ["."]
+omit = ["evals/*", "tests/*", "labs/*", "check.py", "ask.py", ".venv/*"]

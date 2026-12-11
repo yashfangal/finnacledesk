@@ -1,0 +1,113 @@
+{
+ "kind": "agent",
+ "request": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "What is my meal limit?"
+     }
+    ],
+    "role": "user"
+   },
+   {
+    "parts": [
+     {
+      "function_call": {
+       "args": {
+        "question": "What is the meal limit?"
+       },
+       "name": "search_handbook"
+      }
+     }
+    ],
+    "role": "model"
+   },
+   {
+    "parts": [
+     {
+      "function_response": {
+       "name": "search_handbook",
+       "response": {
+        "result": [
+         {
+          "rule_id": "AUTO-001",
+          "source": "FinWorks Finance Policy",
+          "text": "Approved automatically, with no person needed, when every condition below is met. If any one fails, the claim is emailed to your manager. The FinWorks Approvals rules (AUTO-010 to AUTO-013) cover the record, spot checks and switching it off.  \n**AUTO-001 conditions**\n\n* The claim total is ₹2,000 or less.  \n* Every item is a meal (FIN-001) or local conveyance (FIN-006), and within its limit for your grade.  \n* Every item above ₹500 has a receipt (FIN-004).  \n* Every item is within 30 days (FIN-003).  \n* It is not a duplicate (FIN-008).  \n* It is not a personal expense (FIN-009).  \n* You have confirmed the amounts read from your receipt.\n\n## **How to claim**\n\n* Send a photo of each receipt with a one-line business purpose.  \n* Check the amounts and dates read from the receipt and confirm them, or correct them.  \n* If it is not approved automatically, check the approval email the assistant drafts, add your manager's email address, and send it.  \n* Track the claim with its reference number. You are told when your manager decides.",
+          "title": "Routine small claims"
+         },
+         {
+          "rule_id": "FIN-001",
+          "source": "FinWorks Finance Policy",
+          "text": "A meal for FinWorks staff only, during business travel or a working day spent on client work, up to your grade's limit per meal (the whole bill):\n\n* Grade 1: ₹1,500  \n* Grade 2: ₹2,000  \n* Grade 3: ₹2,500\n\nYour grade is set out in HR-017. If a client eats with you, it is client entertainment (FIN-007), not a meal.",
+          "title": "Meals"
+         },
+         {
+          "rule_id": "FIN-003",
+          "source": "FinWorks Finance Policy",
+          "text": "Submit a claim within 30 calendar days of the expense. For example, an expense on 1 December can be claimed up to 31 December. A later claim is refused.",
+          "title": "Submission deadline"
+         },
+         {
+          "rule_id": "FIN-009",
+          "source": "FinWorks Finance Policy",
+          "text": "Personal shopping, entertainment, family costs and personal cafeteria food are not reimbursable.",
+          "title": "Personal expenses"
+         },
+         {
+          "rule_id": "FIN-011",
+          "source": "FinWorks Finance Policy",
+          "text": "If an item is above its limit (FIN-001, FIN-006 or TRV-004), you choose: claim only the limit, or ask your manager for an exception, with a reason.",
+          "title": "Over-limit items"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "kind": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "system_instruction": "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. For a Finance rule question, search the handbook and cite the rule ID (for example FIN-001) from the passages only. For a question about the employee's own claims, read their claims. If the tools don't answer the question, say so and suggest the Finance team. Only if the question has nothing to do with FinWorks rules, expenses or claims (for example sport, news or general knowledge), say instead: \"I only handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.\" Keep answers short.",
+  "tools": [
+   "get_my_expense_claims",
+   "search_handbook"
+  ]
+ },
+ "latency_seconds": 7.646,
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "text": "Per rule FIN-001, your meal limit (per meal, covering the whole bill during business travel or working days spent on client work) depends on your grade:\n\n* **Grade 1:**"
+      },
+      {
+       "text": " ₹1,500\n* **Grade 2:** ₹2,000\n* **Grade 3:** ₹2,500\n\nYour grade is determined by HR-017.",
+       "thought_signature": "EqMBCqABAVjVB3umlgtoVCy7Hx7sqpphFncfZJOq9RdpM9Rna-UVjeY0LLvUabRbLGhPVRPdfstL3I-lahuSEvaky1Yl_UBVWf7CEmcfwqYsQL9IkCf6LJhnet3ArydZi6R5zCJzrqXxF8wTkD6LKOtMznn1mF0RSm4zlS2k9N_92Dvc3TYxYdWnPeWT4BsQsHV7Ry0RM3Uz1mLaS4UzDJkUpnapow=="
+      }
+     ],
+     "role": "model"
+    },
+    "finish_reason": "STOP",
+    "index": 0
+   }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "GIIRa4D_J5az4-EPkYHEuQE",
+  "usage_metadata": {
+   "candidates_token_count": 86,
+   "prompt_token_count": 1345,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 1345
+    }
+   ],
+   "total_token_count": 1431
+  }
+ }
+}

@@ -15,6 +15,8 @@ import chromadb
 from google import genai
 from google.genai import types
 
+import model_mode
+
 logger = logging.getLogger(__name__)
 
 PROJECT_FOLDER = Path(__file__).parent.absolute()
@@ -76,24 +78,13 @@ def search(question: str) -> List[dict]:
     except Exception as e:
         raise Exception(f"Failed to load collection '{COLLECTION_NAME}': {e}")
     
-    # Embed question
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY not found in environment")
-    
-    gemini_client = genai.Client(api_key=api_key)
-    
+    # Embed question (Module 6: live, record or replay, set by MODEL_MODE)
     content = types.Content(
         parts=[types.Part(text=question)]
     )
     
-    result = gemini_client.models.embed_content(
-        model="gemini-embedding-2",
-        contents=content,
-        config=types.EmbedContentConfig(
-            task_type="RETRIEVAL_QUERY"
-        )
-    )
+    result = model_mode.embed("query", "gemini-embedding-2", content,
+                              types.EmbedContentConfig(task_type="RETRIEVAL_QUERY"))
     
     question_embedding = result.embeddings[0].values
     

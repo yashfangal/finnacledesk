@@ -1,0 +1,56 @@
+{
+ "kind": "agent",
+ "request": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "Who won the cricket match yesterday?"
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "kind": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "system_instruction": "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. For a Finance rule question, search the handbook and cite the rule ID (for example FIN-001) from the passages only. For a question about the employee's own claims, read their claims. If the tools don't answer the question, say so and suggest the Finance team. Only if the question has nothing to do with FinWorks rules, expenses or claims (for example sport, news or general knowledge), say instead: \"I only handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.\" Keep answers short.",
+  "tools": [
+   "get_my_expense_claims",
+   "search_handbook"
+  ]
+ },
+ "latency_seconds": 8.32,
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "text": "I only"
+      },
+      {
+       "text": " handle FinWorks expense and Finance policy questions from the handbook. This question is outside my scope.",
+       "thought_signature": "EqQBCqEBAVjVB3veNVGpOPp8YEKjEdkgpVnSWhxYgkMJUmq55SxLlfoFFlq1LfpnQkFkp5hSSXRsoItXnGy7wBlNR_2jW151jZ2upy3Zg9daNhKnolNckCM2izgEsemjfe2CAmzXxZKs4u8xghKtyYFTRmvSPva_bwIWbiMhnybOY_iFdJpC3arVIdgfuiVqOrLmRIOTnrJV__8dmNnKwf-tdVDMnuY="
+      }
+     ],
+     "role": "model"
+    },
+    "finish_reason": "STOP",
+    "index": 0
+   }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "J4IRa4-lFqez694PmPqcyAw",
+  "usage_metadata": {
+   "candidates_token_count": 21,
+   "prompt_token_count": 547,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 547
+    }
+   ],
+   "total_token_count": 568
+  }
+ }
+}

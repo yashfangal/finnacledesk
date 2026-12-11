@@ -16,7 +16,9 @@ from google import genai
 from google.genai import types
 from langsmith import traceable
 from mcp import ClientSession
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_not_exception_type, stop_after_attempt, wait_exponential
+
+import model_mode
 
 from mcp_runtime import call_tool  # noqa: F401  (re-exported for the agent)
 
@@ -41,10 +43,11 @@ async def list_tools(session: ClientSession) -> list[dict]:
     return [{"name": t.name, "description": t.description or "", "input_schema": t.inputSchema} for t in listed.tools]
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True)
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True,
+       retry=retry_if_not_exception_type(model_mode.MissingRecording))
 async def _generate(contents, config):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    return await client.aio.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+    # Module 6: live, record or replay, set by MODEL_MODE (see model_mode.py)
+    return await model_mode.generate_async("agent", MODEL_NAME, contents, config)
 
 
 @traceable(run_type="llm", name="gemini_agent_call",

@@ -1,0 +1,31 @@
+# FinnacleDesk evals (Module 6): prove Modules 1 to 5 still work, on every push.
+# Gemini is never called here: MODEL_MODE=replay uses the answers recorded on the
+# laptop in evals/recordings/. No key and no .env are needed.
+name: Evals
+
+on: push
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      MODEL_MODE: replay
+      APP_NOW: "2026-12-09T14:45:00+05:30"
+      LANGSMITH_TRACING: "false"
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install uv and Python 3.12
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the dependencies
+        run: uv sync --frozen
+
+      - name: Build the handbook index (replayed embeddings)
+        run: uv run build_index.py
+
+      - name: Run the tests and the evals, then print a coverage summary
+        run: uv run pytest tests evals --cov --cov-report=term

@@ -14,7 +14,9 @@ from google import genai
 from google.genai import types
 from langsmith import traceable
 from pydantic import BaseModel, Field
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_not_exception_type, stop_after_attempt, wait_exponential
+
+import model_mode
 
 load_dotenv()
 
@@ -54,13 +56,13 @@ class ReceiptReadError(Exception):
     """The receipt could not be read after 3 attempts."""
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True)
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True,
+       retry=retry_if_not_exception_type(model_mode.MissingRecording))
 def _generate(image_bytes: bytes, mime_type: str) -> types.GenerateContentResponse:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), "Read this receipt."],
-        config=types.GenerateContentConfig(
+    response = model_mode.generate(  # Module 6: live, record or replay
+        "receipt", MODEL_NAME,
+        [types.Part.from_bytes(data=image_bytes, mime_type=mime_type), "Read this receipt."],
+        types.GenerateContentConfig(
             system_instruction=READER_INSTRUCTION,
             temperature=0,
             response_mime_type="application/json",
