@@ -40,6 +40,7 @@ Firstly, the guard.py check if any diffent ids are present in the query and only
 After that, the desk tries to send the query upto 3 times
 Next, The AI model call decide to use which tool to use RAG or MCP 
 Next, the output is displayed with token and projectory used
+evals/scenarious are set in scenarious.yml which are tested buy using replayed gemini calls 
 
 2.
 We can check if the AI's answer is right by cross checking with the given "finance-policy"
@@ -76,6 +77,9 @@ the input tokens were 8-10x the output tokens
 
 but this still is case sensitive as if the scenario of deciding which tools the output tokens might fluctuate
 
+For running the evals in scenario.yaml
+ 16 AI calls, 16752 input and 1598 output tokens in total and $0.0090 cost.
+
 
 8.
 In Module 1, We implemented gemini_call function using Kuro as The given skeletal code was missing the main fuction to give gemini api calls. 
@@ -88,3 +92,5 @@ In Module 4, we implemented aprroval of claim request using images of reciepts
 we used an ai call just to scan the image, the output being processed with python code to aprrove or raise it to manager
 
 In module 5, we implemented approve/reject options of claims for the manager. We impelemented hmac with sha512 for security of the links
+
+in module 6, we implemented 2 scenarios for evals(normal and posioned receipt), also checked that evaluations ran succesfully in the git actions tab
